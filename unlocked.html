@@ -165,15 +165,19 @@ const archetypeCounts = getQueryParams();
       document.getElementById('archetypeTitle').textContent = title;
       document.getElementById('archetypeDescription').textContent = description;
 
-      // Show the second-strongest side too — a tie at the top is common
-      // with 16 questions, and one label alone overclaims precision.
+      // Show the second-strongest side only when it really is second.
+      // A 0% side tied with two others is not a second side — naming one
+      // would be an artifact of the sort order, not a real signal.
       const second = sorted[1];
-      if (second) {
+      const third = sorted[2];
+      if (second && third) {
         const secondName = data[second[0]].name;
         document.getElementById('archetypeSecondary').textContent =
           sorted[0][1] === second[1]
             ? `It's a tie at the top — ${secondName} is right behind.`
-            : `Your second strongest side is ${secondName}.`;
+            : second[1] > 0 && second[1] > third[1]
+              ? `Your second strongest side is ${secondName}.`
+              : `Your other sides are tied — no clear second side yet.`;
       }
       document.getElementById('viewPathButton').onclick = () => {
         window.location.href = pathLink;
@@ -188,11 +192,18 @@ const archetypeCounts = getQueryParams();
       `;
 
       const breakdown = document.getElementById('archetypeBreakdown');
-      const roles = ['Primary', 'Secondary', 'Tertiary', 'Least'];
+      const rankWords = ['Primary', 'Second', 'Third', 'Least'];
 
       sorted.forEach(([key, value], index) => {
         const pct = ((value / 16) * 100).toFixed(1);
-        const role = roles[index];
+        // A score shared by two or more sides is a tie, not a rank.
+        const shared = sorted.filter(([, v]) => v === value).length > 1;
+        const topTie = value === sorted[0][1] && sorted[0][1] === sorted[1][1];
+        const role = topTie
+          ? 'Tied at the top'
+          : shared
+            ? 'Tied'
+            : rankWords[index];
         const label = `${role}: ${data[key].name} – ${pct}%`;
 
         const container = document.createElement('div');
