@@ -82,7 +82,9 @@ twq('config','pxcmb');
 
   <h1 id="archetypeTitle"></h1>
   <p id="archetypeDescription"></p>
+  <p id="archetypeSecondary" style="font-size: 1.05rem; opacity: 0.85;"></p>
   <div id="archetypeBreakdown" style="margin-top: 30px;"></div>
+  <p style="font-size: 1rem; opacity: 0.8;">This quiz measures what you say you'd do — not what you do when real money is on the line. Your journal will tell you the truth.</p>
   <button id="viewPathButton">🎮 View My Archetype Path →</button>
   <button onclick="window.location.href='mission.html'" style="margin-top: 15px;">🔁 Retake the Quiz</button>
 
@@ -105,7 +107,8 @@ const archetypeCounts = getQueryParams();
 
     const data = {
       sentinel: {
-        title: "🌲 You Are: The Sentinel",
+        name: "Sentinel",
+        title: "🌲 You lean Sentinel",
         description: "You are calm, steady, and disciplined. Your edge is consistency, your weapon is patience. You don't force trades — you wait for them to come to you.",
         pathLink: "sentinel.html",
         theme: {
@@ -116,7 +119,8 @@ const archetypeCounts = getQueryParams();
         }
       },
       architect: {
-        title: "⚙️ You Are: The Architect",
+        name: "Architect",
+        title: "⚙️ You lean Architect",
         description: "You are a builder of systems. Your trading thrives when it's rule-based, logical, and backed by structure. You see trading as an engineering challenge.",
         pathLink: "architect.html",
         theme: {
@@ -127,7 +131,8 @@ const archetypeCounts = getQueryParams();
         }
       },
       maverick: {
-        title: "🔥 You Are: The Maverick",
+        name: "Maverick",
+        title: "🔥 You lean Maverick",
         description: "You trust your gut. You're bold, decisive, and ready to pounce when the moment's right. But your superpower only works when paired with control.",
         pathLink: "maverick.html",
         theme: {
@@ -138,7 +143,8 @@ const archetypeCounts = getQueryParams();
         }
       },
       alchemist: {
-        title: "🧬 You Are: The Alchemist",
+        name: "Alchemist",
+        title: "🧬 You lean Alchemist",
         description: "You see the patterns beneath the surface. You're intuitive, adaptive, and driven by insight. Your growth comes from refining your inner compass.",
         pathLink: "alchemist.html",
         theme: {
@@ -158,6 +164,17 @@ const archetypeCounts = getQueryParams();
 
       document.getElementById('archetypeTitle').textContent = title;
       document.getElementById('archetypeDescription').textContent = description;
+
+      // Show the second-strongest side too — a tie at the top is common
+      // with 16 questions, and one label alone overclaims precision.
+      const second = sorted[1];
+      if (second) {
+        const secondName = data[second[0]].name;
+        document.getElementById('archetypeSecondary').textContent =
+          sorted[0][1] === second[1]
+            ? `It's a tie at the top — ${secondName} is right behind.`
+            : `Your second strongest side is ${secondName}.`;
+      }
       document.getElementById('viewPathButton').onclick = () => {
         window.location.href = pathLink;
       };
@@ -176,7 +193,7 @@ const archetypeCounts = getQueryParams();
       sorted.forEach(([key, value], index) => {
         const pct = ((value / 16) * 100).toFixed(1);
         const role = roles[index];
-        const label = `${role}: ${data[key].title.split(': ')[1]} – ${pct}%`;
+        const label = `${role}: ${data[key].name} – ${pct}%`;
 
         const container = document.createElement('div');
         container.className = 'breakdown-entry';
